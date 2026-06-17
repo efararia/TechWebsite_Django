@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}#{{ tag }} - Tech Blog{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Tag Header -->
+        <div class="mb-8 p-8 bg-white dark:bg-gray-800 rounded-lg shadow-lg">
+            <h1 class="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                <i class="fas fa-tag text-blue-600 mr-2"></i> #{{ tag }}
+            </h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+                {{ posts|length }} article{{ posts|length|pluralize }} tagged with <span class="font-semibold">#{{ tag }}</span>
+            </p>
+        </div>
+        
+        <!-- Posts -->
+        {% if posts %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for post in posts %}
+            <article class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                {% if post.featured_image %}
+                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="w-full h-48 object-cover">
+                {% else %}
+                <div class="w-full h-48 bg-gradient-to-br from-blue-500 to-purple-500"></div>
+                {% endif %}
+                
+                <div class="p-6">
+                    <div class="flex items-center space-x-2 mb-3">
+                        {% if post.category %}
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full" 
+                              style="background-color: {{ post.category.color }}20; color: {{ post.category.color }}">
+                            {{ post.category.name }}
+                        </span>
+                        {% endif %}
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            <i class="far fa-clock"></i> {{ post.reading_time }} min
+                        </span>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 hover:text-blue-600">
+                        <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                    </h3>
+                    
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">{{ post.excerpt|truncatewords:15 }}</p>
+                    
+                    <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                        <span>{{ post.published_at|date:"M d, Y" }}</span>
+                        <span><i class="fas fa-eye"></i> {{ post.views_count }}</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="mt-8 flex justify-center">
+            <nav class="inline-flex rounded-md shadow">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" 
+                   class="px-4 py-2 text-sm font-medium bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-l-md hover:bg-gray-50 dark:hover:bg-gray-700">
+                    Previous
+                </a>
+                {% endif %}
+                
+                <span class="px-4 py-2 text-sm font-medium bg-white dark:bg-gray-800 border-t border-b border-gray-300 dark:border-gray-600">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" 
+                   class="px-4 py-2 text-sm font-medium bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-r-md hover:bg-gray-50 dark:hover:bg-gray-700">
+                    Next
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
+            <i class="fas fa-tag text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+            <p class="text-xl text-gray-600 dark:text-gray-400">No posts with this tag yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

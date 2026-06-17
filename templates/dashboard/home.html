@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Tech Blog{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-8">
+            <i class="fas fa-chart-line mr-2"></i> Dashboard
+        </h1>
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Posts</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{ total_posts }}</p>
+                        <p class="text-xs text-green-600 mt-1">+{{ posts_this_week }} this week</p>
+                    </div>
+                    <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-full">
+                        <i class="fas fa-file-alt text-2xl text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Users</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{ total_users }}</p>
+                        <p class="text-xs text-green-600 mt-1">+{{ users_this_week }} this week</p>
+                    </div>
+                    <div class="p-3 bg-green-100 dark:bg-green-900 rounded-full">
+                        <i class="fas fa-users text-2xl text-green-600 dark:text-green-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Comments</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{ total_comments }}</p>
+                        <p class="text-xs text-yellow-600 mt-1">{{ pending_comments }} pending</p>
+                    </div>
+                    <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-full">
+                        <i class="fas fa-comments text-2xl text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Newsletter</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{ newsletter_subscribers }}</p>
+                        <p class="text-xs text-gray-500 mt-1">subscribers</p>
+                    </div>
+                    <div class="p-3 bg-yellow-100 dark:bg-yellow-900 rounded-full">
+                        <i class="fas fa-envelope text-2xl text-yellow-600 dark:text-yellow-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Views Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    Views (Last 30 Days)
+                </h3>
+                <canvas id="viewsChart" height="200"></canvas>
+            </div>
+            
+            <!-- Category Stats -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    Top Categories
+                </h3>
+                <div class="space-y-4">
+                    {% for category in category_stats %}
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ category.name }}</span>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">{{ category.post_count }} posts</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div class="h-2 rounded-full" 
+                                 style="width: {{ category.post_count|floatformat:0 }}%; background-color: {{ category.color }}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tables Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Popular Posts -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    Popular Posts
+                </h3>
+                <div class="space-y-3">
+                    {% for post in popular_posts %}
+                    <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex-1">
+                            <a href="{{ post.get_absolute_url }}" class="text-sm font-medium text-gray-900 dark:text-gray-100 hover:text-blue-600">
+                                {{ post.title|truncatewords:8 }}
+                            </a>
+                        </div>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">
+                            <i class="fas fa-eye"></i> {{ post.views_count }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Recent Posts -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    Recent Posts
+                </h3>
+                <div class="space-y-3">
+                    {% for post in recent_posts %}
+                    <div class="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex-1">
+                            <a href="{{ post.get_absolute_url }}" class="text-sm font-medium text-gray-900 dark:text-gray-100 hover:text-blue-600">
+                                {{ post.title|truncatewords:8 }}
+                            </a>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ post.created_at|timesince }} ago</p>
+                        </div>
+                        <span class="px-2 py-1 text-xs rounded-full {% if post.status == 'published' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200{% else %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200{% endif %}">
+                            {{ post.status }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pending Comments -->
+        {% if recent_comments %}
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                    Pending Comments
+                </h3>
+                <a href="{% url 'dashboard:moderate_comments' %}" class="text-sm text-blue-600 hover:text-blue-700">
+                    View All
+                </a>
+            </div>
+            
+            <div class="space-y-4">
+                {% for comment in recent_comments %}
+                <div class="border-l-4 border-yellow-500 pl-4 py-2">
+                    <p class="text-sm text-gray-700 dark:text-gray-300 mb-1">{{ comment.content|truncatewords:20 }}</p>
+                    <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                        <span>
+                            By {{ comment.user.username }} on 
+                            <a href="{{ comment.post.get_absolute_url }}" class="text-blue-600 hover:underline">{{ comment.post.title|truncatewords:5 }}</a>
+                        </span>
+                        <span>{{ comment.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Views Chart
+    const ctx = document.getElementById('viewsChart').getContext('2d');
+    const viewsData = {{ views_data|safe }};
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: viewsData.map(d => d.date),
+            datasets: [{
+                label: 'Views',
+                data: viewsData.map(d => d.views),
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

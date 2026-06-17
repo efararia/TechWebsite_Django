@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Results{% if query %} for "{{ query }}"{% endif %} - Tech Blog{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Search Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+                Search Results
+            </h1>
+            
+            <!-- Search Form -->
+            <form action="{% url 'blog:search' %}" method="get" class="max-w-2xl">
+                <div class="flex">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Search articles..." 
+                           class="flex-1 px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-l-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="submit" class="px-8 py-3 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+            
+            {% if query %}
+            <p class="mt-4 text-gray-600 dark:text-gray-400">
+                Found <span class="font-semibold text-gray-900 dark:text-gray-100">{{ total_results }}</span> result{{ total_results|pluralize }} for 
+                <span class="font-semibold text-blue-600">"{{ query }}"</span>
+            </p>
+            {% endif %}
+        </div>
+        
+        <!-- Results -->
+        {% if posts %}
+        <div class="space-y-6">
+            {% for post in posts %}
+            <article class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                <div class="md:flex">
+                    <div class="md:w-1/4">
+                        {% if post.featured_image %}
+                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="w-full h-48 md:h-full object-cover">
+                        {% else %}
+                        <div class="w-full h-48 md:h-full bg-gradient-to-br from-blue-500 to-purple-500"></div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="p-6 md:w-3/4">
+                        <div class="flex items-center space-x-2 mb-3">
+                            {% if post.category %}
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full" 
+                                  style="background-color: {{ post.category.color }}20; color: {{ post.category.color }}">
+                                {{ post.category.name }}
+                            </span>
+                            {% endif %}
+                            <span class="text-xs text-gray-500 dark:text-gray-400">
+                                <i class="far fa-clock"></i> {{ post.reading_time }} min read
+                            </span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">
+                                <i class="far fa-calendar"></i> {{ post.published_at|date:"M d, Y" }}
+                            </span>
+                        </div>
+                        
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2 hover:text-blue-600">
+                            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                        </h3>
+                        
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">{{ post.excerpt }}</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="{{ post.author.get_avatar_url }}" alt="{{ post.author.username }}" 
+                                     class="w-8 h-8 rounded-full">
+                                <span class="text-sm text-gray-700 dark:text-gray-300">{{ post.author.get_full_name_or_username }}</span>
+                            </div>
+                            
+                            <div class="flex items-center space-x-4 text-gray-500 dark:text-gray-400">
+                                <span class="text-sm">
+                                    <i class="fas fa-eye"></i> {{ post.views_count }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if posts.has_other_pages %}
+        <div class="mt-8 flex justify-center">
+            <nav class="inline-flex rounded-md shadow">
+                {% if posts.has_previous %}
+                <a href="?q={{ query }}&page={{ posts.previous_page_number }}" 
+                   class="px-4 py-2 text-sm font-medium bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-l-md hover:bg-gray-50 dark:hover:bg-gray-700">
+                    Previous
+                </a>
+                {% endif %}
+                
+                <span class="px-4 py-2 text-sm font-medium bg-white dark:bg-gray-800 border-t border-b border-gray-300 dark:border-gray-600">
+                    Page {{ posts.number }} of {{ posts.paginator.num_pages }}
+                </span>
+                
+                {% if posts.has_next %}
+                <a href="?q={{ query }}&page={{ posts.next_page_number }}" 
+                   class="px-4 py-2 text-sm font-medium bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-r-md hover:bg-gray-50 dark:hover:bg-gray-700">
+                    Next
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+        
+        {% elif query %}
+        <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
+            <i class="fas fa-search text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+            <p class="text-xl text-gray-600 dark:text-gray-400 mb-2">No results found for "{{ query }}"</p>
+            <p class="text-gray-500 dark:text-gray-500">Try different keywords or browse our categories.</p>
+        </div>
+        {% else %}
+        <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
+            <i class="fas fa-search text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+            <p class="text-xl text-gray-600 dark:text-gray-400">Enter a search term to find articles.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

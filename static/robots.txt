@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /accounts/login/
+Disallow: /accounts/signup/
+
+Sitemap: https://yourdomain.com/sitemap.xml

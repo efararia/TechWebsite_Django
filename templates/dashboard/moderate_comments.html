@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Moderate Comments - Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-8">
+            <i class="fas fa-gavel mr-2"></i> Comment Moderation
+        </h1>
+        
+        <!-- Tabs -->
+        <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+            <nav class="-mb-px flex space-x-8">
+                <button onclick="showTab('pending')" id="tab-pending" 
+                        class="tab-button active border-b-2 border-blue-500 py-4 px-1 text-sm font-medium text-blue-600">
+                    Pending ({{ pending_comments.count }})
+                </button>
+                <button onclick="showTab('spam')" id="tab-spam"
+                        class="tab-button border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    Spam ({{ spam_comments.count }})
+                </button>
+            </nav>
+        </div>
+        
+        <!-- Pending Comments -->
+        <div id="pending-tab" class="tab-content">
+            {% if pending_comments %}
+            <div class="space-y-4">
+                {% for comment in pending_comments %}
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-start space-x-3 flex-1">
+                            <img src="{{ comment.user.get_avatar_url }}" alt="{{ comment.user.username }}" 
+                                 class="w-10 h-10 rounded-full">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-1">
+                                    <span class="font-semibold text-gray-900 dark:text-gray-100">
+                                        {{ comment.user.username }}
+                                    </span>
+                                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                                        {{ comment.created_at|timesince }} ago
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    On: <a href="{{ comment.post.get_absolute_url }}" class="text-blue-600 hover:underline">{{ comment.post.title }}</a>
+                                </p>
+                                <p class="text-gray-700 dark:text-gray-300">{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/change/" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="is_approved" value="True">
+                            <button type="submit" class="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700">
+                                <i class="fas fa-check mr-1"></i> Approve
+                            </button>
+                        </form>
+                        
+                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/change/" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="is_spam" value="True">
+                            <button type="submit" class="px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700">
+                                <i class="fas fa-ban mr-1"></i> Mark as Spam
+                            </button>
+                        </form>
+                        
+                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/delete/" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="px-4 py-2 border border-red-600 text-red-600 text-sm rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20">
+                                <i class="fas fa-trash mr-1"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
+                <i class="fas fa-check-circle text-6xl text-green-500 mb-4"></i>
+                <p class="text-xl text-gray-600 dark:text-gray-400">No pending comments!</p>
+                <p class="text-sm text-gray-500 mt-2">All comments are approved or moderated.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Spam Comments -->
+        <div id="spam-tab" class="tab-content hidden">
+            {% if spam_comments %}
+            <div class="space-y-4">
+                {% for comment in spam_comments %}
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border-l-4 border-red-500">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-start space-x-3 flex-1">
+                            <img src="{{ comment.user.get_avatar_url }}" alt="{{ comment.user.username }}" 
+                                 class="w-10 h-10 rounded-full grayscale">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-1">
+                                    <span class="font-semibold text-gray-900 dark:text-gray-100">
+                                        {{ comment.user.username }}
+                                    </span>
+                                    <span class="px-2 py-1 text-xs bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded-full">
+                                        SPAM
+                                    </span>
+                                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                                        {{ comment.created_at|timesince }} ago
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    On: <a href="{{ comment.post.get_absolute_url }}" class="text-blue-600 hover:underline">{{ comment.post.title }}</a>
+                                </p>
+                                <p class="text-gray-700 dark:text-gray-300">{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/change/" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="is_spam" value="False">
+                            <input type="hidden" name="is_approved" value="True">
+                            <button type="submit" class="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700">
+                                <i class="fas fa-undo mr-1"></i> Not Spam
+                            </button>
+                        </form>
+                        
+                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/delete/" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700">
+                                <i class="fas fa-trash mr-1"></i> Delete Permanently
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-lg">
+                <i class="fas fa-shield-alt text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                <p class="text-xl text-gray-600 dark:text-gray-400">No spam comments!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.add('hidden');
+        });
+        
+        // Remove active class from all buttons
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active', 'border-blue-500', 'text-blue-600');
+            btn.classList.add('border-transparent', 'text-gray-500');
+        });
+        
+        // Show selected tab
+        document.getElementById(tabName + '-tab').classList.remove('hidden');
+        
+        // Add active class to selected button
+        const activeBtn = document.getElementById('tab-' + tabName);
+        activeBtn.classList.add('active', 'border-blue-500', 'text-blue-600');
+        activeBtn.classList.remove('border-transparent', 'text-gray-500');
+    }
+</script>
+{% endblock %}

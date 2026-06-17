@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }} - Tech Blog{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Profile Header -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
+            <div class="flex items-start space-x-6">
+                <img src="{{ profile_user.get_avatar_url }}" alt="{{ profile_user.username }}" 
+                     class="w-32 h-32 rounded-full">
+                
+                <div class="flex-1">
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                        {{ profile_user.get_full_name_or_username }}
+                    </h1>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">@{{ profile_user.username }}</p>
+                    
+                    {% if profile_user.bio %}
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">{{ profile_user.bio }}</p>
+                    {% endif %}
+                    
+                    <div class="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
+                        {% if profile_user.location %}
+                        <span><i class="fas fa-map-marker-alt mr-1"></i> {{ profile_user.location }}</span>
+                        {% endif %}
+                        
+                        {% if profile_user.website %}
+                        <a href="{{ profile_user.website }}" target="_blank" class="hover:text-blue-600">
+                            <i class="fas fa-link mr-1"></i> Website
+                        </a>
+                        {% endif %}
+                        
+                        <span><i class="fas fa-calendar mr-1"></i> Joined {{ profile_user.date_joined|date:"F Y" }}</span>
+                    </div>
+                    
+                    <!-- Social Links -->
+                    <div class="flex items-center space-x-3 mt-4">
+                        {% if profile_user.github_url %}
+                        <a href="{{ profile_user.github_url }}" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
+                            <i class="fab fa-github fa-lg"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if profile_user.twitter_url %}
+                        <a href="{{ profile_user.twitter_url }}" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-blue-400">
+                            <i class="fab fa-twitter fa-lg"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if profile_user.linkedin_url %}
+                        <a href="{{ profile_user.linkedin_url }}" target="_blank" class="text-gray-600 dark:text-gray-400 hover:text-blue-600">
+                            <i class="fab fa-linkedin fa-lg"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
+                <div class="text-3xl font-bold text-blue-600 mb-2">{{ posts.count }}</div>
+                <div class="text-gray-600 dark:text-gray-400">Articles</div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
+                <div class="text-3xl font-bold text-green-600 mb-2">{{ comments.count }}</div>
+                <div class="text-gray-600 dark:text-gray-400">Comments</div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
+                <div class="text-3xl font-bold text-purple-600 mb-2">
+                    {{ posts|length|add:comments|length }}
+                </div>
+                <div class="text-gray-600 dark:text-gray-400">Total Activity</div>
+            </div>
+        </div>
+        
+        <!-- Recent Posts -->
+        {% if posts %}
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Recent Articles</h2>
+            
+            <div class="space-y-4">
+                {% for post in posts %}
+                <article class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 hover:text-blue-600">
+                        <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                    </h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-3">{{ post.excerpt|truncatewords:20 }}</p>
+                    <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                        <span><i class="far fa-calendar"></i> {{ post.published_at|date:"M d, Y" }}</span>
+                        <span><i class="fas fa-eye"></i> {{ post.views_count }}</span>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Recent Comments -->
+        {% if comments %}
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Recent Comments</h2>
+            
+            <div class="space-y-4">
+                {% for comment in comments %}
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                    <p class="text-gray-700 dark:text-gray-300 mb-3">{{ comment.content|truncatewords:30 }}</p>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                        On <a href="{{ comment.post.get_absolute_url }}" class="text-blue-600 hover:underline">{{ comment.post.title }}</a>
+                        · {{ comment.created_at|timesince }} ago
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

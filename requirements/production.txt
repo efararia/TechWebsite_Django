@@ -1,0 +1,7 @@
+-r base.txt
+
+# Production Server
+gunicorn==22.0.0
+
+# Monitoring & Logging
+sentry-sdk==2.1.1
