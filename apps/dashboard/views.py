@@ -2,15 +2,16 @@
 Dashboard views - Admin analytics and management
 """
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from datetime import timedelta
-from apps.blog.models import Post, Category, PostView
+from apps.blog.models import Post, Category, PostView, Newsletter
 from apps.comments.models import Comment, CommentReport
 from apps.accounts.models import User
-from apps.blog.models import Newsletter
 
 
 @staff_member_required
@@ -151,5 +152,52 @@ def analytics_view(request):
         'most_commented': most_commented,
         'active_commenters': active_commenters,
     }
-    
+
     return render(request, 'dashboard/analytics.html', context)
+
+
+@staff_member_required
+@require_POST
+def approve_comment(request, comment_id):
+    """Approve a pending comment."""
+    comment = get_object_or_404(Comment, id=comment_id)
+    comment.is_approved = True
+    comment.is_spam = False
+    comment.save(update_fields=['is_approved', 'is_spam', 'updated_at'])
+    messages.success(request, 'Comment approved.')
+    return redirect('dashboard:moderate_comments')
+
+
+@staff_member_required
+@require_POST
+def mark_comment_spam(request, comment_id):
+    """Flag a comment as spam."""
+    comment = get_object_or_404(Comment, id=comment_id)
+    comment.is_spam = True
+    comment.is_approved = False
+    comment.save(update_fields=['is_approved', 'is_spam', 'updated_at'])
+    messages.success(request, 'Comment marked as spam.')
+    return redirect('dashboard:moderate_comments')
+
+
+@staff_member_required
+@require_POST
+def delete_comment(request, comment_id):
+    """Delete a comment from the moderation panel."""
+    comment = get_object_or_404(Comment, id=comment_id)
+    comment.delete()
+    messages.success(request, 'Comment deleted.')
+    return redirect('dashboard:moderate_comments')
+
+
+@staff_member_required
+@require_POST
+def review_report(request, report_id):
+    """Mark a comment report as reviewed."""
+    report = get_object_or_404(CommentReport, id=report_id)
+    report.is_reviewed = True
+    report.reviewed_by = request.user
+    report.reviewed_at = timezone.now()
+    report.save(update_fields=['is_reviewed', 'reviewed_by', 'reviewed_at', 'updated_at'])
+    messages.success(request, 'Report marked as reviewed.')
+    return redirect('dashboard:home')

@@ -52,23 +52,22 @@
                     </div>
                     
                     <div class="flex items-center space-x-2">
-                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/change/" class="inline">
+                        <form method="post" action="{% url 'dashboard:approve_comment' comment.id %}" class="inline">
                             {% csrf_token %}
-                            <input type="hidden" name="is_approved" value="True">
                             <button type="submit" class="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700">
                                 <i class="fas fa-check mr-1"></i> Approve
                             </button>
                         </form>
-                        
-                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/change/" class="inline">
+
+                        <form method="post" action="{% url 'dashboard:mark_comment_spam' comment.id %}" class="inline">
                             {% csrf_token %}
-                            <input type="hidden" name="is_spam" value="True">
                             <button type="submit" class="px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700">
                                 <i class="fas fa-ban mr-1"></i> Mark as Spam
                             </button>
                         </form>
-                        
-                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/delete/" class="inline">
+
+                        <form method="post" action="{% url 'dashboard:delete_comment' comment.id %}" class="inline"
+                              onsubmit="return confirm('Delete this comment?');">
                             {% csrf_token %}
                             <button type="submit" class="px-4 py-2 border border-red-600 text-red-600 text-sm rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20">
                                 <i class="fas fa-trash mr-1"></i> Delete
@@ -118,16 +117,15 @@
                     </div>
                     
                     <div class="flex items-center space-x-2">
-                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/change/" class="inline">
+                        <form method="post" action="{% url 'dashboard:approve_comment' comment.id %}" class="inline">
                             {% csrf_token %}
-                            <input type="hidden" name="is_spam" value="False">
-                            <input type="hidden" name="is_approved" value="True">
                             <button type="submit" class="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700">
                                 <i class="fas fa-undo mr-1"></i> Not Spam
                             </button>
                         </form>
-                        
-                        <form method="post" action="/admin/comments/comment/{{ comment.id }}/delete/" class="inline">
+
+                        <form method="post" action="{% url 'dashboard:delete_comment' comment.id %}" class="inline"
+                              onsubmit="return confirm('Permanently delete this comment?');">
                             {% csrf_token %}
                             <button type="submit" class="px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700">
                                 <i class="fas fa-trash mr-1"></i> Delete Permanently

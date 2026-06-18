@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analytics - Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">
+                <i class="fas fa-chart-pie mr-2"></i> Analytics
+            </h1>
+            <a href="{% url 'dashboard:home' %}" class="text-sm text-blue-600 hover:underline">
+                <i class="fas fa-arrow-left mr-1"></i> Back to dashboard
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Top Authors -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    <i class="fas fa-pen-nib mr-2 text-blue-500"></i> Top Authors
+                </h2>
+                {% if top_authors %}
+                <ul class="space-y-3">
+                    {% for author in top_authors %}
+                    <li class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <img src="{{ author.get_avatar_url }}" alt="{{ author.username }}" class="w-8 h-8 rounded-full">
+                            <span class="text-sm text-gray-800 dark:text-gray-200">{{ author.get_full_name_or_username }}</span>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">{{ author.post_count }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400">No published posts yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Most Commented Posts -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    <i class="fas fa-comments mr-2 text-green-500"></i> Most Commented
+                </h2>
+                {% if most_commented %}
+                <ul class="space-y-3">
+                    {% for post in most_commented %}
+                    <li class="flex items-center justify-between">
+                        <a href="{{ post.get_absolute_url }}" class="text-sm text-blue-600 hover:underline truncate mr-2">
+                            {{ post.title }}
+                        </a>
+                        <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">{{ post.comment_count }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400">No comments yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Most Active Commenters -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    <i class="fas fa-user-check mr-2 text-purple-500"></i> Active Commenters
+                </h2>
+                {% if active_commenters %}
+                <ul class="space-y-3">
+                    {% for commenter in active_commenters %}
+                    <li class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <img src="{{ commenter.get_avatar_url }}" alt="{{ commenter.username }}" class="w-8 h-8 rounded-full">
+                            <span class="text-sm text-gray-800 dark:text-gray-200">{{ commenter.get_full_name_or_username }}</span>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">{{ commenter.comment_count }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400">No active commenters yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
