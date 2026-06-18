@@ -134,18 +134,31 @@ python manage.py runserver
 
 Visit `http://localhost:8000` for the blog and `http://localhost:8000/admin` for admin panel.
 
-### Docker Development
+### Docker
 
+The `web` service automatically runs `migrate` and `collectstatic` on startup,
+so no manual migration step is needed.
+
+**Production-like stack** (gunicorn + celery + celery-beat):
 ```bash
-# Build and start services
-docker-compose -f docker-compose.dev.yml up --build
-
-# Run migrations
-docker-compose -f docker-compose.dev.yml exec web python manage.py migrate
-
-# Create superuser
-docker-compose -f docker-compose.dev.yml exec web python manage.py createsuperuser
+docker compose up -d --build
 ```
+
+**Development stack** (runserver with auto-reload):
+```bash
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+**Create a superuser** (after the stack is up):
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
+Visit `http://localhost:8000` for the blog and `http://localhost:8000/admin` for the admin panel.
+
+> For a real production deployment, set a strong `SECRET_KEY` in `.env` and
+> `SECURE_SSL_REDIRECT=True` (behind TLS / a reverse proxy). The defaults in
+> `.env` are tuned for local HTTP access.
 
 ## 🎯 Using Makefile
 

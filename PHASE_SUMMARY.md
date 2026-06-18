@@ -122,9 +122,9 @@
 
 ### Option 1: Docker (Recommended)
 ```bash
-docker-compose -f docker-compose.dev.yml up -d
-docker-compose -f docker-compose.dev.yml exec web python manage.py migrate
-docker-compose -f docker-compose.dev.yml exec web python manage.py createsuperuser
+# migrate + collectstatic run automatically on startup
+docker compose up -d --build
+docker compose exec web python manage.py createsuperuser
 ```
 
 ### Option 2: Local Setup

@@ -135,16 +135,11 @@
 
 ### Quick Start with Docker:
 ```bash
-cd /mnt/c/Users/MaHaN/Desktop/New
-
-# Start containers
-docker-compose -f docker-compose.dev.yml up -d
-
-# Run migrations
-docker-compose -f docker-compose.dev.yml exec web python manage.py migrate
+# Start containers (migrate + collectstatic run automatically on startup)
+docker compose up -d --build
 
 # Create superuser
-docker-compose -f docker-compose.dev.yml exec web python manage.py createsuperuser
+docker compose exec web python manage.py createsuperuser
 
 # Visit: http://localhost:8000
 ```

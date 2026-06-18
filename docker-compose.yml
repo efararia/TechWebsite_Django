@@ -35,7 +35,10 @@ services:
   web:
     build: .
     container_name: tech_blog_web
-    command: gunicorn --bind 0.0.0.0:8000 --workers 3 config.wsgi:application
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn --bind 0.0.0.0:8000 --workers 3 config.wsgi:application"
     volumes:
       - .:/app
       - static_volume:/app/staticfiles
