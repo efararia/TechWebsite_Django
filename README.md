@@ -377,3 +377,5 @@ For questions or support, please open an issue on GitHub.
 - Django community
 - All contributors
 - Open source packages used in this project
+#   T e c h W e b s i t e - D j a n g o  
+ 
